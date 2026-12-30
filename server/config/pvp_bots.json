@@ -1,0 +1,429 @@
+{
+  "schema_version": 1,
+  "_comment": "BD2 本地脚本对手配置（镜中之战 PvP / 黄金竞技场 Colosseum）。默认 matchmaking 为 bots_first：脚本对手优先（即使本机存在其他真实玩家账号）；脚本不可用时才回退真实玩家/旧 AI 镜像。想恢复真实玩家优先请把 source 改成 auto，或改成 players_only 完全关闭脚本对手。字段与示例见 docs/PVP_BOTS.md；命令行校验: python server/tools/pvp_bots_cli.py validate。任何以 _ 开头的键都视为注释并忽略。修改保存后无需重启：服务端按 mtime/大小热加载；校验失败会回退内置安全默认并输出 [pvp_bots] 日志。owner_index 必须使用保留的合成区间 99000000-99999999，避免与真实账号冲突。",
+  "_comments_policy": "仅支持标准 JSON；不支持 // 或 /* */ 注释。请在对象内添加 \"_comment\" / \"_note\" 等以下划线开头的键；未知的非下划线键会校验报错。",
+  "enabled": true,
+  "defaults": {
+    "_comment": "所有对手的默认值；单个对手可用同名字段覆盖。rotation=weighted 按权重随机；round_robin 按已结算对局数轮换。buff_stats=caller 表示继承当前玩家图鉴/增益属性（与旧 AI 镜像一致的公平默认），也可写显式增益数组或 [] 表示无增益。battle_seed 为战斗随机种子策略: random(区间) / fixed(固定值)。",
+    "rotation": "weighted",
+    "buff_stats": "caller",
+    "battle_seed": {
+      "strategy": "random",
+      "min": 10000,
+      "max": 999999
+    }
+  },
+  "matchmaking": {
+    "_comment": "bots_first=脚本对手优先，无可用脚本时再真实玩家，仍无则旧 AI 镜像（默认）；auto=真实玩家优先，无真实玩家才用脚本对手（旧联机行为）；bots_only=只用脚本、不回退真实玩家；players_only=关闭脚本对手，保持旧逻辑。可按模式分别设置。",
+    "pvp": {
+      "source": "bots_first"
+    },
+    "colosseum": {
+      "source": "bots_first"
+    }
+  },
+  "bots": [
+    {
+      "id": "rookie_trainer",
+      "name": "见习训练生·艾伦",
+      "enabled": true,
+      "owner_index": 99000101,
+      "user_id": "Bot_RookieTrainer",
+      "enemy_exp": 300,
+      "vp": 1000,
+      "rank": 10,
+      "guild": {
+        "Id": 0,
+        "Name": "晨曦训练营",
+        "Icon": 1,
+        "IconColor": "#FFFFFF",
+        "Grade": 1
+      },
+      "portrait_costume_id": 64701,
+      "portrait_costume_design_id": 0,
+      "top_percent": 50.0,
+      "bless_id": [],
+      "match": {
+        "_comment": "VP 0-1150 的新手区间；权重 10，未设置首选。",
+        "modes": ["pvp", "colosseum"],
+        "vp_min": 0,
+        "vp_max": 1150,
+        "weight": 10,
+        "preferred_for": [],
+        "preferred": false
+      },
+      "lineups": [
+        {
+          "_comment": "固定新手队：5 名初始角色 + 1 件低阶装备（等级/HP/觉醒/属性均按 gamedata 校验生成）。",
+          "weight": 1,
+          "characters": [
+            {
+              "char_id": 6470,
+              "costume_id": 64701,
+              "level": 5,
+              "equips": [
+                {
+                  "equip_id": 10010,
+                  "level": 3
+                }
+              ]
+            },
+            {"char_id": 6480, "costume_id": 64801, "level": 5},
+            {"char_id": 6490, "costume_id": 64901, "level": 5},
+            {"char_id": 6500, "costume_id": 65001, "level": 5},
+            {"char_id": 6010, "costume_id": 60101, "level": 5}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bronze_challenger",
+      "name": "青铜挑战者·米拉",
+      "enabled": true,
+      "owner_index": 99000102,
+      "user_id": "Bot_BronzeChallenger",
+      "enemy_exp": 600,
+      "vp": 1250,
+      "rank": 7,
+      "guild": {
+        "Id": 0,
+        "Name": "边境佣兵团",
+        "Icon": 2,
+        "IconColor": "#C97B4A",
+        "Grade": 1
+      },
+      "portrait_costume_id": 60102,
+      "portrait_costume_design_id": 0,
+      "top_percent": 30.0,
+      "bless_id": [1],
+      "battle_seed": {
+        "_comment": "该对手单独覆盖默认随机种子区间。",
+        "strategy": "random",
+        "min": 20000,
+        "max": 499999
+      },
+      "match": {
+        "_comment": "VP 1100-1500；权重 6。",
+        "modes": ["pvp", "colosseum"],
+        "vp_min": 1100,
+        "vp_max": 1500,
+        "weight": 6,
+        "preferred_for": []
+      },
+      "lineups": [
+        {
+          "_comment": "权重随机阵容 A（权重 3）：威格换装 60102 并带 2 件装备。",
+          "weight": 3,
+          "characters": [
+            {
+              "char_id": 6010,
+              "costume_id": 60102,
+              "level": 10,
+              "equips": [
+                {
+                  "equip_id": 10010,
+                  "level": 5,
+                  "ranks": [1, 1]
+                }
+              ]
+            },
+            {
+              "char_id": 6470,
+              "costume_id": 64701,
+              "level": 10,
+              "equips": [
+                {
+                  "equip_id": 10011,
+                  "level": 4
+                }
+              ]
+            },
+            {"char_id": 6480, "costume_id": 64801, "level": 10},
+            {"char_id": 6490, "costume_id": 64901, "level": 10},
+            {"char_id": 6500, "costume_id": 65001, "level": 10}
+          ]
+        },
+        {
+          "_comment": "权重随机阵容 B（权重 1）：换回初始服装并降低等级。",
+          "weight": 1,
+          "characters": [
+            {
+              "char_id": 6470,
+              "costume_id": 64701,
+              "level": 10,
+              "equips": [
+                {
+                  "equip_id": 10011,
+                  "level": 4
+                }
+              ]
+            },
+            {
+              "char_id": 6010,
+              "costume_id": 60101,
+              "level": 10,
+              "equips": [
+                {
+                  "equip_id": 10010,
+                  "level": 5,
+                  "ranks": [1]
+                }
+              ]
+            },
+            {"char_id": 6480, "costume_id": 64801, "level": 9},
+            {"char_id": 6490, "costume_id": 64901, "level": 9},
+            {"char_id": 6500, "costume_id": 65001, "level": 9}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "silver_tactician",
+      "name": "白银战术家·塞拉",
+      "enabled": true,
+      "owner_index": 99000103,
+      "user_id": "Bot_SilverTactician",
+      "enemy_exp": 900,
+      "vp": 1650,
+      "rank": 5,
+      "guild": {
+        "Id": 0,
+        "Name": "星辉学园",
+        "Icon": 3,
+        "IconColor": "#6C8CFF",
+        "Grade": 2
+      },
+      "portrait_costume_id": 301,
+      "portrait_costume_design_id": 0,
+      "top_percent": 20.0,
+      "bless_id": [1, 2],
+      "battle_seed": {
+        "strategy": "random",
+        "min": 30000,
+        "max": 699999
+      },
+      "match": {
+        "_comment": "VP 1400-2000；权重 4。",
+        "modes": ["pvp", "colosseum"],
+        "vp_min": 1400,
+        "vp_max": 2000,
+        "weight": 4,
+        "preferred_for": []
+      },
+      "lineups": [
+        {
+          "weight": 1,
+          "characters": [
+            {
+              "char_id": 10,
+              "costume_id": 102,
+              "level": 15,
+              "costume_level": 2,
+              "talent_level": 2,
+              "awake": {
+                "is_awake": true,
+                "imprint_slot_1_level": 4,
+                "imprint_slot_2_level": 3,
+                "imprint_slot_3_level": 2
+              },
+              "equips": [
+                {
+                  "equip_id": 40010,
+                  "level": 6,
+                  "ranks": [2, 1, 0]
+                }
+              ]
+            },
+            {
+              "char_id": 20,
+              "costume_id": 202,
+              "level": 15,
+              "costume_level": 2,
+              "equips": [
+                {
+                  "equip_id": 40011,
+                  "level": 5,
+                  "ranks": [1, 1, 1]
+                }
+              ]
+            },
+            {
+              "char_id": 30,
+              "costume_id": 303,
+              "level": 14,
+              "equips": [
+                {
+                  "equip_id": 40012,
+                  "level": 5
+                }
+              ]
+            },
+            {
+              "char_id": 40,
+              "costume_id": 402,
+              "level": 14,
+              "equips": [
+                {
+                  "equip_id": 40013,
+                  "level": 4
+                }
+              ]
+            },
+            {
+              "char_id": 50,
+              "costume_id": 502,
+              "level": 13,
+              "equips": [
+                {
+                  "equip_id": 40014,
+                  "level": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gold_champion",
+      "name": "黄金守门人·奥菲莉亚",
+      "enabled": true,
+      "owner_index": 99000104,
+      "user_id": "Bot_GoldChampion",
+      "enemy_exp": 1500,
+      "vp": 2100,
+      "rank": 2,
+      "guild": {
+        "Id": 0,
+        "Name": "王座近卫",
+        "Icon": 4,
+        "IconColor": "#FFD166",
+        "Grade": 3
+      },
+      "portrait_costume_id": 701,
+      "portrait_costume_design_id": 0,
+      "top_percent": 10.0,
+      "bless_id": [1, 2, 3],
+      "battle_seed": {
+        "strategy": "random",
+        "min": 40000,
+        "max": 899999
+      },
+      "match": {
+        "_comment": "VP 1900 以上（无上限）；权重 2。",
+        "modes": ["pvp", "colosseum"],
+        "vp_min": 1900,
+        "vp_max": null,
+        "weight": 2,
+        "preferred_for": []
+      },
+      "lineups": [
+        {
+          "weight": 1,
+          "characters": [
+            {
+              "char_id": 70,
+              "costume_id": 706,
+              "level": 20,
+              "costume_level": 4,
+              "talent_level": 3,
+              "awake": {
+                "is_awake": true,
+                "imprint_slot_1_level": 6,
+                "imprint_slot_2_level": 5,
+                "imprint_slot_3_level": 4
+              },
+              "equips": [
+                {
+                  "equip_id": 40020,
+                  "level": 9,
+                  "ranks": [3, 2, 1]
+                }
+              ]
+            },
+            {
+              "char_id": 80,
+              "costume_id": 806,
+              "level": 20,
+              "costume_level": 4,
+              "talent_level": 3,
+              "awake": {
+                "is_awake": true,
+                "imprint_slot_1_level": 5,
+                "imprint_slot_2_level": 4,
+                "imprint_slot_3_level": 3
+              },
+              "equips": [
+                {
+                  "equip_id": 40021,
+                  "level": 9,
+                  "ranks": [2, 2, 1]
+                }
+              ]
+            },
+            {
+              "char_id": 100,
+              "costume_id": 1002,
+              "level": 20,
+              "costume_level": 5,
+              "talent_level": 4,
+              "awake": {
+                "is_awake": true,
+                "imprint_slot_1_level": 5,
+                "imprint_slot_2_level": 4,
+                "imprint_slot_3_level": 3
+              },
+              "equips": [
+                {
+                  "equip_id": 40030,
+                  "level": 9,
+                  "ranks": [2, 1, 1]
+                }
+              ]
+            },
+            {
+              "char_id": 110,
+              "costume_id": 1106,
+              "level": 20,
+              "costume_level": 5,
+              "talent_level": 4,
+              "awake": {
+                "is_awake": true,
+                "imprint_slot_1_level": 4,
+                "imprint_slot_2_level": 4,
+                "imprint_slot_3_level": 3
+              },
+              "equips": [
+                {
+                  "equip_id": 40031,
+                  "level": 8,
+                  "ranks": [2, 1, 0]
+                }
+              ]
+            },
+            {
+              "char_id": 120,
+              "costume_id": 1206,
+              "level": 20,
+              "costume_level": 5,
+              "talent_level": 4,
+              "awake": {
+                "is_awake": true,
+                "imprint_slot_1_level": 4,
+                "imprint_slot_2_level": 3,
+                "imprint_slot_3_level": 2
+              },
+              "equips": [
+                {
+                  "equip_id": 40032,
+                  "level": 8,
+                  "ranks": [1, 1, 1]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
